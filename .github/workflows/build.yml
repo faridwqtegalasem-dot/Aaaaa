@@ -77,6 +77,7 @@ jobs:
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
               <application
                   android:label="WarungPro"
+                  android:icon="@mipmap/ic_launcher"
                   android:allowBackup="true"
                   android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
                   <activity
@@ -131,6 +132,20 @@ jobs:
               }
           }
           EOF
+
+      - name: Make app icons from logo.png
+        run: |
+          if [ ! -f logo.png ]; then
+            echo "logo.png tidak ada, memakai ikon sementara"
+            convert -size 512x512 xc:'#2f7fe0' logo.png
+          fi
+          R=android/app/src/main/res
+          for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            d=${pair%%:*}
+            s=${pair##*:}
+            mkdir -p "$R/mipmap-$d"
+            convert logo.png -resize ${s}x${s} "$R/mipmap-$d/ic_launcher.png"
+          done
 
       - name: Build debug APK
         run: |
